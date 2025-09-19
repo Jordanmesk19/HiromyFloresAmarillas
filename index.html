@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>hiromy flores amarillas </title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFACD;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Título con borde dorado fluorescente interior */
+    .titulo-animado {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: white;
+      color: black;
+      font-size: 32px;
+      font-weight: 300; /* Letra delgada */
+      padding: 18px 36px;
+      border-radius: 14px;
+      z-index: 10;
+      border: 3px solid #FFD700;
+      box-shadow: inset 0 0 12px #FFD700;
+      animation: resplandor 2s infinite ease-in-out;
+    }
+
+    @keyframes resplandor {
+      0% { box-shadow: inset 0 0 6px #FFD700; }
+      50% { box-shadow: inset 0 0 14px #FFC107; }
+      100% { box-shadow: inset 0 0 6px #FFD700; }
+    }
+
+    .flor {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background-color: transparent;
+      cursor: pointer;
+    }
+
+    .petalo {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background-color: #FFD700;
+      border-radius: 50%;
+      transition: background-color 0.3s;
+    }
+
+    .centro {
+      position: absolute;
+      top: 25px;
+      left: 25px;
+      width: 50px;
+      height: 50px;
+      background-color: white;
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    .petalo.arriba    { top: 0; left: 25px; }
+    .petalo.abajo     { bottom: 0; left: 25px; }
+    .petalo.izquierda { left: 0; top: 25px; }
+    .petalo.derecha   { right: 0; top: 25px; }
+
+    .mensaje {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: white;
+      border: 3px solid #FFD700;
+      border-radius: 12px;
+      padding: 20px;
+      width: 340px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 400;
+      z-index: 20;
+      display: none;
+      animation: aparecer 0.5s ease-out;
+      color: black;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+      }
+    }
+
+    .mensaje button {
+      margin-top: 15px;
+      padding: 8px 16px;
+      background-color: #FFC107;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    #popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  color: white;
+  text-align: center;
+  flex-direction: column;
+}
+
+#popup h2 {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+#popup button {
+  padding: 12px 24px;
+  font-size: 18px;
+  background-color: #FFD700;
+  color: black;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+#popup button:hover {
+  background-color: #FFC107;
+}
+
+#popup.hidden {
+  display: none;
+}
+
+.mensaje-final {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: white;
+  border: 4px solid #FFD700;
+  border-radius: 16px;
+  padding: 30px;
+  font-size: 24px;
+  font-weight: bold;
+  color: black;
+  text-align: center;
+  z-index: 9998;
+  box-shadow: 0 0 20px #FFD700;
+  display: none;
+  animation: aparecer 0.6s ease-out;
+}
+
+
+  </style>
+</head>
+<body>
+
+<div id="popup">
+  <h2>¿Quieres jugar un juego, mejor amiga?</h2>
+  <button id="activar">Presiona aquí</button>
+</div>
+
+<audio id="musica" src="a.mp3" loop></audio>
+
+
+<div id="mensajeFinal" class="mensaje-final">
+  ¡Atrapaste todas las flores! Te amo, mejor amiga 💖🌼
+</div>
+
+
+
+
+
+
+
+
+  <div class="titulo-animado">Atrapa las flores :3</div>
+
+  <div id="mensaje" class="mensaje">
+    <div id="contenido"></div>
+    <button onclick="cerrarMensaje()">Atrapar otra flor</button>
+  </div>
+
+  <script>
+
+
+document.getElementById('activar').addEventListener('click', () => {
+  document.getElementById('popup').classList.add('hidden');
+  const audio = document.getElementById('musica');
+  audio.play().catch(err => {
+    console.warn("El navegador bloqueó la reproducción automática:", err);
+  });
+});
+
+
+
+
+
+
+
+
+
+    const flores = [];
+    const maxFlores = 20;
+
+    const mensajesPorFlor = [
+      "Eres mi luz 🌞", "Quiero ser tu mejor amigo para siempre 💞", "Me debes un helado de chocolate 🍫",
+      "Me gusta estudiar a tu lado 📖", "Te adoro 🌻", "Eres mi lucerito 💫",
+      "Eres una persona muy especial 🤍", "Tu presencia alegra mis dias 🎶", "Eres mi lugar seguro 🔆",
+      "Tu eres mi lindo atardecer 🌅", "Hablar contigo es una actividad especial para mi 🎁", "Eres mi ternurita 🧸",
+      "Tu eres mi cachetona linda 😘", "Tu me inspira mucho 🌟", "Quiero abrazarte siempre 🫂",
+      "Tu corazón es muy lindo 🫶", "Tu ojos son mi luz ✨", "besitos 😚, besitos 😚, besitos 😚",
+      "Eres mi niña grande 🤗", "Te quiero mejor amiga 💖"
+    ];
+
+
+
+    let floresAtrapadas = 0;
+
+
+    function crearFlor() {
+      if (flores.length >= maxFlores) return;
+
+      const flor = document.createElement('div');
+      flor.classList.add('flor');
+
+      ['arriba', 'abajo', 'izquierda', 'derecha'].forEach(pos => {
+        const petalo = document.createElement('div');
+        petalo.classList.add('petalo', pos);
+        flor.appendChild(petalo);
+      });
+
+      const centro = document.createElement('div');
+      centro.classList.add('centro');
+      flor.appendChild(centro);
+
+      flor.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+      flor.style.top = Math.random() * (window.innerHeight - 100) + 'px';
+
+      document.body.appendChild(flor);
+
+      const dx = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? 1 : -1);
+      const dy = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? 1 : -1);
+
+      const mensaje = mensajesPorFlor[flores.length % mensajesPorFlor.length];
+
+      flores.push({ el: flor, dx, dy, mensaje });
+
+      flor.onclick = () => mostrarMensaje(flor, mensaje);
+    }
+
+
+
+
+    function moverFlores() {
+      flores.forEach(f => {
+        const rect = f.el.getBoundingClientRect();
+        let x = rect.left + f.dx;
+        let y = rect.top + f.dy;
+
+        if (x <= 0 || x + 100 >= window.innerWidth) f.dx *= -1;
+        if (y <= 0 || y + 100 >= window.innerHeight) f.dy *= -1;
+
+        f.el.style.left = x + 'px';
+        f.el.style.top = y + 'px';
+      });
+    }
+
+
+    function cerrarMensaje() {
+  document.getElementById('mensaje').style.display = 'none';
+}
+
+
+    function mostrarMensaje(flor, mensaje) {
+  const petalos = flor.querySelectorAll('.petalo');
+  petalos.forEach(p => p.style.backgroundColor = '#FFC107');
+
+  document.getElementById('contenido').textContent = mensaje;
+  document.getElementById('mensaje').style.display = 'block';
+
+  // Evita contar la misma flor más de una vez
+  if (!flor.classList.contains('atrapada')) {
+    flor.classList.add('atrapada');
+    floresAtrapadas++;
+
+    if (floresAtrapadas === maxFlores) {
+  setTimeout(() => {
+    document.getElementById('mensajeFinal').style.display = 'block';
+  }, 500);
+}
+  }
+}
+
+    setInterval(crearFlor, 300);
+    setInterval(moverFlores, 20);
+  </script>
+</body>
+</html>
